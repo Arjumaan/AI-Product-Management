@@ -1,5 +1,12 @@
+import os
 from typing import List, Optional
 from pydantic_settings import BaseSettings
+
+_DEFAULT_DB = (
+    "sqlite:////tmp/ai_product_management.db"
+    if os.environ.get("VERCEL")
+    else "sqlite:///./ai_product_management.db"
+)
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "AI Product Management API"
@@ -10,7 +17,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
     
     # SQLite default for local zero-config execution; postgresql ready
-    DATABASE_URL: str = "sqlite:///./ai_product_management.db"
+    DATABASE_URL: str = _DEFAULT_DB
     
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",

@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001/api";
 
 export async function fetchApi<T>(
   endpoint: string,
@@ -44,10 +44,12 @@ export async function fetchApi<T>(
 export const authApi = {
   signup: (data: any) => fetchApi<any>("/auth/signup", { method: "POST", body: JSON.stringify(data) }),
   login: (data: any) => fetchApi<any>("/auth/login", { method: "POST", body: JSON.stringify(data) }),
+  loginAs: (role: string) => fetchApi<any>(`/auth/login-as/${role}`, { method: "POST" }),
   verifyEmail: (token: string) => fetchApi<any>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) }),
   getMe: () => fetchApi<any>("/auth/me"),
-  switchRole: (role: string) => fetchApi<any>("/auth/switch-role", { method: "POST", body: JSON.stringify({ role }) }),
   listUsers: () => fetchApi<any[]>("/auth/users"),
+  updateUserRole: (userId: string, role: string) => fetchApi<any>(`/auth/users/${userId}/role`, { method: "PUT", body: JSON.stringify({ role }) }),
+  updateProfile: (data: any) => fetchApi<any>("/auth/profile", { method: "PUT", body: JSON.stringify(data) }),
 };
 
 // Products Endpoints
@@ -93,12 +95,24 @@ export const analyticsApi = {
   metrics: (productId?: string) => fetchApi<any[]>(`/analytics/metrics${productId ? `?product_id=${productId}` : ""}`),
   forecast: (productId?: string, months: number = 6) => fetchApi<any>(`/analytics/forecast?months=${months}${productId ? `&product_id=${productId}` : ""}`),
   summary: (productId?: string) => fetchApi<any>(`/analytics/executive-summary${productId ? `?product_id=${productId}` : ""}`),
+  reportUrl: (productId?: string, format: "csv" | "json" = "csv") =>
+    `${API_BASE}/analytics/report?format=${format}${productId ? `&product_id=${productId}` : ""}`,
 };
 
-// Integrations Endpoints
+// Project Management Integrations Endpoints (Trello & Jira)
 export const integrationsApi = {
-  list: (productId?: string) => fetchApi<any[]>(`/integrations${productId ? `?product_id=${productId}` : ""}`),
+  get: (productId?: string, provider?: string) => {
+    const params = new URLSearchParams();
+    if (productId) params.set("product_id", productId);
+    if (provider) params.set("provider", provider);
+    const q = params.toString();
+    return fetchApi<any[]>(`/integrations${q ? `?${q}` : ""}`);
+  },
   save: (data: any) => fetchApi<any>("/integrations", { method: "POST", body: JSON.stringify(data) }),
-  test: (provider: string, productId: string) => fetchApi<any>(`/integrations/test/${provider}?product_id=${productId}`, { method: "POST" }),
-  sync: (provider: string, productId: string) => fetchApi<any>(`/integrations/sync/${provider}?product_id=${productId}`, { method: "POST" }),
+  test: (productId: string, provider: string = "TRELLO") =>
+    fetchApi<any>(`/integrations/test?product_id=${productId}&provider=${provider}`, { method: "POST" }),
+  sync: (productId: string, provider: string = "TRELLO") =>
+    fetchApi<any>(`/integrations/sync?product_id=${productId}&provider=${provider}`, { method: "POST" }),
 };
+
+export const trelloApi = integrationsApi;

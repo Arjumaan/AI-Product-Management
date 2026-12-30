@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.feedback import Feedback
+from app.models.product import Product
 from app.schemas.feedback import FeedbackCreate, FeedbackResponse, FeedbackSentimentSummary
 from app.services.nlp_engine import analyze_sentiment
 from app.api.deps import get_current_user
@@ -18,7 +19,7 @@ def list_feedback(
     aspect_category: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
-    """Retrieves customer feedback items with optional filtering."""
+    """Retrieves customer feedback items with optional filtering and resolved product names."""
     query = db.query(Feedback)
     if product_id:
         query = query.filter(Feedback.product_id == product_id)
@@ -29,12 +30,15 @@ def list_feedback(
     if aspect_category:
         query = query.filter(Feedback.aspect_category == aspect_category)
         
-    return query.order_by(Feedback.created_at.desc()).all()
+    items = query.order_by(Feedback.created_at.desc()).all()
+    for item in items:
+        item.product_name = item.product.name if item.product else None
+    return items
 
 @router.post("", response_model=FeedbackResponse, status_code=status.HTTP_201_CREATED)
 def submit_feedback(data: FeedbackCreate, db: Session = Depends(get_db)):
     """
-    Submits a customer feedback item and automatically executes NLP sentiment analysis,
+    Submits a customer feedback item and automatically executes advanced NLP sentiment analysis,
     polarity scoring (-1.0 to +1.0), and aspect-based classification.
     """
     score, label, aspect, phrases = analyze_sentiment(data.content)
@@ -54,6 +58,7 @@ def submit_feedback(data: FeedbackCreate, db: Session = Depends(get_db)):
     db.add(fb)
     db.commit()
     db.refresh(fb)
+    fb.product_name = fb.product.name if fb.product else None
     return fb
 
 @router.get("/summary", response_model=FeedbackSentimentSummary)
@@ -74,7 +79,9 @@ def get_feedback_summary(product_id: Optional[str] = None, db: Session = Depends
             neutral_count=0,
             negative_count=0,
             average_sentiment=0.0,
+            average_polarity=0.0,
             aspect_breakdown={},
+            sentiment_distribution={"Positive": 0, "Neutral": 0, "Negative": 0},
             top_pain_points=[],
             top_praises=[]
         )
@@ -99,7 +106,13 @@ def get_feedback_summary(product_id: Optional[str] = None, db: Session = Depends
         neutral_count=len(neu),
         negative_count=len(neg),
         average_sentiment=avg_score,
+        average_polarity=avg_score,
         aspect_breakdown=aspect_counts,
+        sentiment_distribution={
+            "Positive": len(pos),
+            "Neutral": len(neu),
+            "Negative": len(neg)
+        },
         top_pain_points=pain_points,
         top_praises=praises
     )

@@ -25,7 +25,7 @@ def list_features(product_id: Optional[str] = None, db: Session = Depends(get_db
 @router.post("", response_model=FeatureResponse, status_code=status.HTTP_201_CREATED)
 def create_feature(
     data: FeatureCreate,
-    current_user: User = Depends(require_role(["product_manager", "developer"])),
+    current_user: User = Depends(require_role(["product_manager", "developer", "executive"])),
     db: Session = Depends(get_db)
 ):
     """Creates a new feature proposal and computes initial RICE/WSJF/AI scores."""
@@ -53,7 +53,6 @@ def create_feature(
         dependencies=data.dependencies
     )
     
-    # Compute initial AI blended priority
     ai_eval = calculate_blended_ai_priority(feat)
     feat.ai_priority_score = ai_eval["ai_priority_score"]
     feat.ai_recommendation_reason = ai_eval["ai_recommendation_reason"]
@@ -78,7 +77,6 @@ def update_feature(
     for field, val in data.model_dump(exclude_unset=True).items():
         setattr(feat, field, val)
         
-    # Recalculate RICE and WSJF
     feat.rice_score = compute_rice(feat.reach, feat.impact, feat.confidence, feat.effort)
     feat.wsjf_score = compute_wsjf(feat.cost_of_delay, feat.effort)
     
@@ -93,7 +91,7 @@ def update_feature(
 @router.post("/prioritize", response_model=List[FeatureResponse])
 def run_ai_prioritization(
     data: FeaturePrioritizeRequest,
-    current_user: User = Depends(require_role(["product_manager", "executive"])),
+    current_user: User = Depends(require_role(["product_manager", "developer", "executive"])),
     db: Session = Depends(get_db)
 ):
     """
@@ -104,7 +102,6 @@ def run_ai_prioritization(
     if not features:
         raise HTTPException(status_code=404, detail="No features found for this product")
         
-    # Get average sentiment of product feedback
     feedbacks = db.query(Feedback).filter(Feedback.product_id == data.product_id).all()
     avg_sentiment = (
         sum(f.sentiment_score for f in feedbacks) / len(feedbacks)
@@ -129,10 +126,10 @@ def run_ai_prioritization(
 @router.delete("/{feature_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_feature(
     feature_id: str,
-    current_user: User = Depends(require_role(["product_manager"])),
+    current_user: User = Depends(require_role(["product_manager", "developer", "executive"])),
     db: Session = Depends(get_db)
 ):
-    """Deletes feature from backlog (Product Manager only)."""
+    """Deletes feature from backlog."""
     feat = db.query(Feature).filter(Feature.id == feature_id).first()
     if not feat:
         raise HTTPException(status_code=404, detail="Feature not found")

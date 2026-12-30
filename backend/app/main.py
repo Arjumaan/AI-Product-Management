@@ -1,12 +1,30 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
+from app.database import Base, engine, SessionLocal
+from app.models.user import User
 from app.api import auth, products, features, feedback, market, analytics, integrations
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        if db.query(User).count() == 0:
+            from app.seed import seed_database
+            seed_database()
+    finally:
+        db.close()
+    yield
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Enterprise AI-Powered Product Management Platform API with NLP sentiment, ML forecasting, and Jira/Trello sync."
+    description="Enterprise AI-Powered Product Management Platform API with NLP sentiment, ML forecasting, and Jira/Trello sync.",
+    lifespan=lifespan
 )
 
 # CORS configuration for Next.js frontend

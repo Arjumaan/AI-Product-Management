@@ -42,10 +42,10 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
 @router.post("", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 def create_product(
     data: ProductCreate,
-    current_user: User = Depends(require_role(["product_manager", "executive"])),
+    current_user: User = Depends(require_role(["product_manager", "developer", "executive"])),
     db: Session = Depends(get_db)
 ):
-    """Creates a new product initiative (Product Manager or Executive)."""
+    """Creates a new product initiative."""
     p = Product(
         id=str(uuid.uuid4()),
         name=data.name,
@@ -63,7 +63,7 @@ def create_product(
 def update_product(
     product_id: str,
     data: ProductUpdate,
-    current_user: User = Depends(require_role(["product_manager", "executive"])),
+    current_user: User = Depends(require_role(["product_manager", "developer", "executive"])),
     db: Session = Depends(get_db)
 ):
     """Updates product stage (e.g. Ideation -> Launch) or specifications."""
@@ -87,10 +87,10 @@ def update_product(
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_product(
     product_id: str,
-    current_user: User = Depends(require_role(["product_manager"])),
+    current_user: User = Depends(require_role(["product_manager", "executive"])),
     db: Session = Depends(get_db)
 ):
-    """Deletes product (Product Manager only)."""
+    """Deletes product."""
     p = db.query(Product).filter(Product.id == product_id).first()
     if not p:
         raise HTTPException(status_code=404, detail="Product not found")

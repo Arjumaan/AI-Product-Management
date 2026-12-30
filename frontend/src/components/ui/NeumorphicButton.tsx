@@ -5,6 +5,7 @@ interface NeumorphicButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   variant?: "default" | "primary" | "danger" | "ghost" | "inset";
   size?: "sm" | "md" | "lg";
   isActive?: boolean;
+  loading?: boolean;
 }
 
 export const NeumorphicButton: React.FC<NeumorphicButtonProps> = ({
@@ -13,6 +14,7 @@ export const NeumorphicButton: React.FC<NeumorphicButtonProps> = ({
   variant = "default",
   size = "md",
   isActive = false,
+  loading = false,
   disabled,
   ...props
 }) => {
@@ -50,9 +52,12 @@ export const NeumorphicButton: React.FC<NeumorphicButtonProps> = ({
   return (
     <button
       className={cn(baseStyles, sizeStyles[size], variantStyles, className)}
-      disabled={disabled}
+      disabled={disabled || loading}
       {...props}
     >
+      {loading && (
+        <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+      )}
       {children}
     </button>
   );

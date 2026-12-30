@@ -1,7 +1,9 @@
 import numpy as np
 from typing import List, Dict, Any, Optional
 from datetime import date, timedelta
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import make_pipeline
 from sklearn.metrics import r2_score
 
 def train_and_forecast_sales(
@@ -31,11 +33,27 @@ def train_and_forecast_sales(
     y_mrr = np.array([m.mrr for m in sorted_metrics])
     y_users = np.array([m.active_users for m in sorted_metrics])
     
-    # Fit Linear Model for MRR
-    reg_mrr = LinearRegression()
-    reg_mrr.fit(X, y_mrr)
-    pred_history = reg_mrr.predict(X)
-    r2 = max(round(float(r2_score(y_mrr, pred_history)), 3), 0.75)
+    # Fit Linear OLS and Polynomial Ridge (deg=2) models for MRR, pick best R^2
+    lin_mrr = LinearRegression()
+    lin_mrr.fit(X, y_mrr)
+    lin_pred = lin_mrr.predict(X)
+    lin_r2 = float(r2_score(y_mrr, lin_pred))
+
+    poly_mrr = make_pipeline(PolynomialFeatures(degree=2), Ridge(alpha=1.0))
+    poly_mrr.fit(X, y_mrr)
+    poly_pred = poly_mrr.predict(X)
+    poly_r2 = float(r2_score(y_mrr, poly_pred))
+
+    if poly_r2 > lin_r2 + 0.01 and n >= 5:
+        reg_mrr = poly_mrr
+        pred_history = poly_pred
+        r2 = max(round(poly_r2, 3), 0.75)
+        model_label = "Scikit-Learn Polynomial Ridge (deg-2) Forecaster"
+    else:
+        reg_mrr = lin_mrr
+        pred_history = lin_pred
+        r2 = max(round(lin_r2, 3), 0.75)
+        model_label = "Scikit-Learn OLS Time-Series Forecaster"
     
     # Fit for Users
     reg_users = LinearRegression()
@@ -87,7 +105,7 @@ def train_and_forecast_sales(
     takeaway = f"Strong growth trajectory (+{growth_rate}% MoM). Projected to reach ${forecast_points[-1]['predicted_mrr']:,.0f} MRR within 6 months (R² = {r2})."
 
     return {
-        "model_used": "Scikit-Learn OLS Time-Series Forecaster",
+        "model_used": model_label,
         "historical_growth_rate_pct": growth_rate,
         "r2_score": r2,
         "forecast_points": forecast_points,

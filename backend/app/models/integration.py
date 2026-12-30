@@ -13,6 +13,8 @@ class IntegrationConfig(Base):
     base_url = Column(String(255), nullable=True) # e.g. https://company.atlassian.net
     api_key = Column(String(255), nullable=True) # Trello API key
     api_token = Column(String(255), nullable=True) # Jira / Trello Token
+    client_id = Column(String(255), nullable=True) # Trello Client ID / OAuth 2.0 app ID
+    client_secret = Column(String(255), nullable=True) # Trello Client Secret
     user_email = Column(String(255), nullable=True) # Jira account email
     target_project_key = Column(String(100), nullable=True) # e.g. "AI-PM"
     target_board_id = Column(String(100), nullable=True) # Trello board id

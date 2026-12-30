@@ -35,4 +35,8 @@ class VerifyEmailRequest(BaseModel):
 class RoleUpdateRequest(BaseModel):
     role: str
 
+class ProfileUpdateRequest(BaseModel):
+    full_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+
 TokenResponse.model_rebuild()

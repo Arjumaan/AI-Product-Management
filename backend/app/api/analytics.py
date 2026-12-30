@@ -1,5 +1,8 @@
+import csv
+import io
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.analytics import SalesMetric
@@ -108,3 +111,45 @@ def get_executive_summary(product_id: Optional[str] = None, db: Session = Depend
         top_opportunities=opportunities,
         quarterly_verdict=verdict
     )
+
+@router.get("/report")
+def export_automated_report(
+    product_id: Optional[str] = None,
+    format: str = "json",
+    months: int = 6,
+    db: Session = Depends(get_db)
+):
+    """
+    Generates an automated product performance & predictive analytics report
+    in JSON or downloadable CSV format.
+    """
+    summary = get_executive_summary(product_id=product_id, db=db)
+    forecast = get_predictive_forecast(product_id=product_id, months=months, db=db)
+    metrics = get_historical_metrics(product_id=product_id, db=db)
+
+    if format.lower() == "csv":
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(["Section", "Period / Metric", "Value", "Lower Bound", "Upper Bound", "Notes"])
+        writer.writerow(["Summary", "Product", summary.product_name, "", "", summary.quarterly_verdict])
+        writer.writerow(["Summary", "Current ARR", f"${summary.current_arr:,.2f}", "", "", ""])
+        writer.writerow(["Summary", "Current MRR", f"${summary.current_mrr:,.2f}", "", "", f"MoM Growth: {summary.growth_mom_pct}%"])
+        writer.writerow(["Summary", "Active Users", summary.active_users, "", "", f"NPS: {summary.net_promoter_score}"])
+        writer.writerow(["Summary", "Churn Rate (%)", summary.churn_rate, "", "", ""])
+        for m in metrics:
+            writer.writerow(["Historical", str(m.metric_date), f"${m.mrr:,.2f}", "", "", f"Users: {m.active_users}, Churn: {m.churn_rate}%"])
+        for fp in forecast.forecast_points:
+            writer.writerow(["ML Forecast", fp.month_label, f"${fp.predicted_mrr:,.2f}", f"${fp.lower_bound:,.2f}", f"${fp.upper_bound:,.2f}", f"Predicted Users: {fp.predicted_active_users}"])
+        output.seek(0)
+        return StreamingResponse(
+            iter([output.getvalue()]),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=omniai-report-{product_id or 'portfolio'}.csv"}
+        )
+
+    return {
+        "report_title": f"OmniAI Automated Product Report - {summary.product_name}",
+        "executive_summary": summary,
+        "predictive_forecast": forecast,
+        "historical_records_count": len(metrics)
+    }

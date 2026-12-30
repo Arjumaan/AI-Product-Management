@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { authApi, productsApi } from "./api";
 
 export type UserRole = "product_manager" | "developer" | "marketer" | "executive";
@@ -18,8 +19,10 @@ interface AuthContextType {
   user: User | null;
   role: UserRole;
   token: string | null;
+  isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: any) => Promise<void>;
+  loginAsRole: (role: UserRole) => Promise<void>;
   logout: () => void;
   switchRole: (role: UserRole) => Promise<void>;
   selectedProductId: string;
@@ -32,6 +35,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -52,24 +56,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const initAuth = async () => {
-      const storedToken = localStorage.getItem("token");
+      const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
       if (storedToken) {
         setToken(storedToken);
         try {
           const me = await authApi.getMe();
           setUser(me);
         } catch {
-          // Token expired or invalid, reset
           localStorage.removeItem("token");
           setToken(null);
-        }
-      } else {
-        // Dev fallback: load default user
-        try {
-          const me = await authApi.getMe();
-          setUser(me);
-        } catch (e) {
-          console.error("Could not fetch default user", e);
+          setUser(null);
         }
       }
       await refreshProducts();
@@ -95,22 +91,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await refreshProducts();
   };
 
+  const loginAsRole = async (targetRole: UserRole) => {
+    try {
+      const res = await authApi.loginAs(targetRole);
+      localStorage.setItem("token", res.access_token);
+      setToken(res.access_token);
+      setUser(res.user);
+      await refreshProducts();
+    } catch (err) {
+      console.error("Error logging in as role:", err);
+    }
+  };
+
+  const switchRole = async (newRole: UserRole) => {
+    await loginAsRole(newRole);
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     setToken(null);
     setUser(null);
-  };
-
-  const switchRole = async (newRole: UserRole) => {
-    try {
-      const updated = await authApi.switchRole(newRole);
-      setUser(updated);
-    } catch {
-      // In local dev without session token, update state directly
-      if (user) {
-        setUser({ ...user, role: newRole });
-      }
-    }
+    router.push("/login");
   };
 
   return (
@@ -119,8 +120,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         role: user?.role || "product_manager",
         token,
+        isAuthenticated: !!user,
         login,
         signup,
+        loginAsRole,
         logout,
         switchRole,
         selectedProductId,

@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional, List, Dict
 from datetime import datetime
 from pydantic import BaseModel
 
@@ -14,6 +14,7 @@ class FeedbackCreate(FeedbackBase):
 class FeedbackResponse(FeedbackBase):
     id: str
     product_id: str
+    product_name: Optional[str] = None
     sentiment_score: float
     sentiment_label: str
     aspect_category: str
@@ -29,6 +30,8 @@ class FeedbackSentimentSummary(BaseModel):
     neutral_count: int
     negative_count: int
     average_sentiment: float
-    aspect_breakdown: dict
+    average_polarity: float
+    aspect_breakdown: Dict[str, int]
+    sentiment_distribution: Dict[str, int]
     top_pain_points: List[str]
     top_praises: List[str]

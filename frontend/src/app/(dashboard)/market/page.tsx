@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import {
   TrendingUp,
   Plus,
@@ -19,7 +20,7 @@ import { NeumorphicModal } from "@/components/ui/NeumorphicModal";
 import { NeumorphicInput } from "@/components/ui/NeumorphicInput";
 
 export default function MarketIntelligencePage() {
-  const { selectedProductId } = useAuth();
+  const { selectedProductId, role } = useAuth();
   const [competitors, setCompetitors] = useState<any[]>([]);
   const [swot, setSwot] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,8 +73,8 @@ export default function MarketIntelligencePage() {
         trend_tag: "",
       });
       await loadMarketData();
-    } catch (err) {
-      alert("Error adding competitor: " + err);
+    } catch (err: any) {
+      alert("Error adding competitor: " + err.message);
     }
   };
 
@@ -82,32 +83,42 @@ export default function MarketIntelligencePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-crimson-light text-crimson">
+              {role.replace("_", " ")} Workspace
+            </span>
+          </div>
           <h2 className="text-2xl font-black text-slate-dark tracking-tight flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-ocean" />
-            Market & Competitive Intelligence
+            <TrendingUp className="w-6 h-6 text-crimson" />
+            Competitors & Market Research
           </h2>
           <p className="text-xs text-slate-muted">
-            Automated SWOT synthesis, competitive benchmarking, and strategic differentiation opportunities.
+            Track key competitors, strengths, weaknesses, and market opportunities.
           </p>
         </div>
 
-        <NeumorphicButton variant="primary" onClick={() => setIsModalOpen(true)}>
-          <Plus className="w-4 h-4" />
-          Track Competitor
-        </NeumorphicButton>
+        {(role === "marketer" || role === "product_manager") && (
+          <NeumorphicButton variant="danger" onClick={() => setIsModalOpen(true)}>
+            <Plus className="w-4 h-4" />
+            Track Competitor
+          </NeumorphicButton>
+        )}
       </div>
 
       {/* AI Strategic Recommendation Banner */}
       {swot?.ai_strategic_recommendation && (
-        <NeumorphicCard variant="convex" className="border-l-4 border-l-ocean p-5">
+        <NeumorphicCard variant="convex" className="border-l-4 border-l-crimson p-5">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-ocean-light flex items-center justify-center text-ocean shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-crimson-light flex items-center justify-center text-crimson shrink-0 shadow-sm">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider mb-1">
-                AI Strategic Growth Mandate
-              </h3>
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider">
+                  AI Strategic Growth Mandate
+                </h3>
+                <NeumorphicBadge variant="ocean" size="sm">Market Advantage</NeumorphicBadge>
+              </div>
               <p className="text-xs text-slate-neo font-medium leading-relaxed">
                 {swot.ai_strategic_recommendation}
               </p>
@@ -118,23 +129,21 @@ export default function MarketIntelligencePage() {
 
       {/* Automated SWOT Matrix */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Strengths */}
-        <NeumorphicCard variant="flat" className="border-t-4 border-t-ocean">
+        <NeumorphicCard variant="flat" className="border-t-4 border-t-crimson">
           <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider mb-3 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-ocean" />
+            <Zap className="w-4 h-4 text-crimson" />
             1. Core Strengths & Advantages
           </h3>
           <ul className="space-y-2">
             {(swot?.strengths || []).map((s: string, idx: number) => (
               <li key={idx} className="flex items-start gap-2 text-xs text-slate-neo font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-ocean mt-1.5 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-crimson mt-1.5 shrink-0" />
                 <span>{s}</span>
               </li>
             ))}
           </ul>
         </NeumorphicCard>
 
-        {/* Weaknesses */}
         <NeumorphicCard variant="flat" className="border-t-4 border-t-amber-500">
           <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider mb-3 flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-500" />
@@ -150,23 +159,21 @@ export default function MarketIntelligencePage() {
           </ul>
         </NeumorphicCard>
 
-        {/* Opportunities */}
-        <NeumorphicCard variant="flat" className="border-t-4 border-t-emerald-600">
+        <NeumorphicCard variant="flat" className="border-t-4 border-t-ocean">
           <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider mb-3 flex items-center gap-2">
-            <Target className="w-4 h-4 text-emerald-600" />
+            <Target className="w-4 h-4 text-ocean" />
             3. Market Expansion Opportunities
           </h3>
           <ul className="space-y-2">
             {(swot?.opportunities || []).map((o: string, idx: number) => (
               <li key={idx} className="flex items-start gap-2 text-xs text-slate-neo font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-ocean mt-1.5 shrink-0" />
                 <span>{o}</span>
               </li>
             ))}
           </ul>
         </NeumorphicCard>
 
-        {/* Threats */}
         <NeumorphicCard variant="flat" className="border-t-4 border-t-crimson">
           <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider mb-3 flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-crimson" />
@@ -189,6 +196,7 @@ export default function MarketIntelligencePage() {
           <h3 className="text-xs font-black text-slate-dark uppercase tracking-wider">
             Direct Competitors Benchmark Matrix
           </h3>
+          <span className="text-[10px] text-crimson font-black">AI Monitored</span>
         </div>
 
         <div className="overflow-x-auto">
@@ -221,7 +229,7 @@ export default function MarketIntelligencePage() {
                       )}
                     </div>
                     {c.trend_tag && (
-                      <span className="text-[10px] text-ocean font-semibold">
+                      <span className="text-[10px] text-crimson font-black">
                         #{c.trend_tag}
                       </span>
                     )}
@@ -230,7 +238,7 @@ export default function MarketIntelligencePage() {
                   <td className="p-4 text-slate-muted">{c.pricing_model || "Contact Sales"}</td>
                   <td className="p-4 text-slate-neo max-w-xs">{c.strengths}</td>
                   <td className="p-4 text-slate-muted max-w-xs">{c.weaknesses}</td>
-                  <td className="p-4 text-ocean font-semibold max-w-xs">{c.opportunity_gap}</td>
+                  <td className="p-4 text-crimson font-bold max-w-xs">{c.opportunity_gap}</td>
                 </tr>
               ))}
             </tbody>
@@ -248,7 +256,7 @@ export default function MarketIntelligencePage() {
           <div className="grid grid-cols-2 gap-4">
             <NeumorphicInput
               label="Competitor Name"
-              placeholder="e.g. Linear / Productboard"
+              placeholder="e.g. ProductBoard"
               value={form.competitor_name}
               onChange={(e) => setForm({ ...form, competitor_name: e.target.value })}
               required
@@ -316,7 +324,7 @@ export default function MarketIntelligencePage() {
             <NeumorphicButton type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>
               Cancel
             </NeumorphicButton>
-            <NeumorphicButton type="submit" variant="primary">
+            <NeumorphicButton type="submit" variant="danger">
               Save Competitor Profile
             </NeumorphicButton>
           </div>

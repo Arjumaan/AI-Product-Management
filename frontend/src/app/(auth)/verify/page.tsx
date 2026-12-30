@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MailCheck, ArrowRight, CheckCircle2 } from "lucide-react";
+import { MailCheck, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { authApi } from "@/lib/api";
 import { NeumorphicCard } from "@/components/ui/NeumorphicCard";
 import { NeumorphicButton } from "@/components/ui/NeumorphicButton";
@@ -38,8 +38,8 @@ export default function VerifyEmailPage() {
     <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-3xl bg-[#F0F4F8] shadow-neo-button flex items-center justify-center mx-auto mb-3 border border-white/80">
-            <MailCheck className="w-7 h-7 text-emerald-600" />
+          <div className="w-16 h-16 rounded-3xl bg-[#F0F4F8] shadow-neo-button flex items-center justify-center mx-auto mb-3 border border-white/80">
+            <MailCheck className="w-8 h-8 text-crimson" />
           </div>
           <h1 className="text-2xl font-black text-slate-dark tracking-tight">
             Email Verification
@@ -78,19 +78,19 @@ export default function VerifyEmailPage() {
 
             <NeumorphicButton
               type="submit"
-              variant="primary"
+              variant="danger"
               size="lg"
               className="w-full mt-2"
               disabled={loading}
             >
-              {loading ? "Validating Token..." : "Confirm & Activate"}
+              {loading ? "Validating Token..." : "Confirm & Activate Profile"}
               <ArrowRight className="w-4 h-4" />
             </NeumorphicButton>
           </form>
 
           <div className="mt-6 text-center text-xs text-slate-muted">
             Already verified?{" "}
-            <Link href="/login" className="text-ocean font-bold hover:underline">
+            <Link href="/login" className="text-crimson font-bold hover:underline">
               Sign In to Account
             </Link>
           </div>
