@@ -10,10 +10,10 @@ import { NeumorphicCard } from "@/components/ui/NeumorphicCard";
 import { NeumorphicButton } from "@/components/ui/NeumorphicButton";
 
 const ROLE_ALLOWED_ROUTES: Record<UserRole, string[]> = {
-  product_manager: ["/dashboard", "/products", "/roadmap", "/feedback", "/market", "/analytics", "/settings"],
-  developer: ["/dashboard", "/products", "/roadmap", "/feedback", "/analytics", "/settings"],
-  marketer: ["/dashboard", "/products", "/roadmap", "/feedback", "/market", "/analytics"],
-  executive: ["/dashboard", "/products", "/roadmap", "/feedback", "/analytics"],
+  product_manager: ["/dashboard", "/ai-brain", "/products", "/roadmap", "/feedback", "/market", "/analytics", "/settings"],
+  developer: ["/dashboard", "/ai-brain", "/products", "/roadmap", "/feedback", "/analytics", "/settings"],
+  marketer: ["/dashboard", "/ai-brain", "/products", "/roadmap", "/feedback", "/market", "/analytics"],
+  executive: ["/dashboard", "/ai-brain", "/products", "/roadmap", "/feedback", "/analytics"],
 };
 
 export default function DashboardLayout({

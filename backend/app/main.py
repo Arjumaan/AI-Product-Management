@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine, SessionLocal
 from app.models.user import User
-from app.api import auth, products, features, feedback, market, analytics, integrations
+from app.api import auth, products, features, feedback, market, analytics, integrations, ai_brain
 
 
 @asynccontextmanager
@@ -44,6 +44,7 @@ app.include_router(feedback.router, prefix=settings.API_PREFIX)
 app.include_router(market.router, prefix=settings.API_PREFIX)
 app.include_router(analytics.router, prefix=settings.API_PREFIX)
 app.include_router(integrations.router, prefix=settings.API_PREFIX)
+app.include_router(ai_brain.router, prefix=settings.API_PREFIX)
 
 @app.get("/")
 def root():

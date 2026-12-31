@@ -224,3 +224,80 @@ def test_jira_and_trello_integrations():
     assert jira_sync.status_code == 200
     assert jira_sync.json()["provider"] == "JIRA"
     assert jira_sync.json()["items_synced"] > 0
+
+
+def test_ai_brain_multi_scenario_bootstrap_and_role_assignment():
+    pm_token = _get_token("product_manager")
+    pm_headers = {"Authorization": f"Bearer {pm_token}"}
+
+    # RBAC check: Marketer cannot bootstrap a new product (403)
+    marketer_token = _get_token("marketer")
+    denied = client.post(
+        "/api/ai/bootstrap-product",
+        json={"name": "Blocked Product", "description": "Should fail", "stage": "Ideation"},
+        headers={"Authorization": f"Bearer {marketer_token}"}
+    )
+    assert denied.status_code == 403
+
+    # Scenario 1: FinTech Product Auto-Draft
+    fintech_res = client.post(
+        "/api/ai/bootstrap-product",
+        json={
+            "name": "PayFlow AI Ledger",
+            "description": "Automated payment reconciliation, KYC/AML fraud scoring, and CFO cashflow analytics.",
+            "stage": "Discovery",
+            "target_market": "B2B FinTech"
+        },
+        headers=pm_headers
+    )
+    assert fintech_res.status_code == 201
+    fintech = fintech_res.json()
+    assert fintech["product"]["domain_detected"] == "fintech"
+    assert fintech["summary"]["features_generated"] == 5
+    assert fintech["summary"]["competitors_generated"] == 3
+    assert fintech["summary"]["feedback_analyzed"] == 4
+    assert fintech["forecast_preview"]["r2_score"] > 0.7
+
+    # Verify tasks were auto-assigned to all 4 roles
+    roles_map = fintech["assigned_tasks_by_role"]
+    for role_key in ["product_manager", "developer", "marketer", "executive"]:
+        assert len(roles_map[role_key]) >= 1
+
+    fintech_id = fintech["product"]["id"]
+
+    # Scenario 2: HealthTech Product Auto-Draft
+    health_res = client.post(
+        "/api/ai/bootstrap-product",
+        json={
+            "name": "CarePulse Clinical AI",
+            "description": "HIPAA-compliant patient intake triage and HL7 FHIR EHR sync.",
+            "stage": "Ideation",
+            "target_market": "HealthTech"
+        },
+        headers=pm_headers
+    )
+    assert health_res.status_code == 201
+    assert health_res.json()["product"]["domain_detected"] == "health"
+    health_id = health_res.json()["product"]["id"]
+
+    # Scenario 3: Each role queries /api/ai/my-tasks and /api/ai/ask
+    for role_key in ["product_manager", "developer", "marketer", "executive"]:
+        tok = _get_token(role_key)
+        hdrs = {"Authorization": f"Bearer {tok}"}
+        tasks_res = client.get(f"/api/ai/my-tasks?product_id={fintech_id}", headers=hdrs)
+        assert tasks_res.status_code == 200
+        assert tasks_res.json()["role"] == role_key
+        assert len(tasks_res.json()["my_tasks"]) >= 1
+
+        ask_res = client.post(
+            "/api/ai/ask",
+            json={"product_id": fintech_id, "prompt": "What are my assigned tasks and 6-month forecast?"},
+            headers=hdrs
+        )
+        assert ask_res.status_code == 200
+        assert "PayFlow AI Ledger" in ask_res.json()["answer"]
+
+    # Clean up temporary test products
+    client.delete(f"/api/products/{fintech_id}", headers=pm_headers)
+    client.delete(f"/api/products/{health_id}", headers=pm_headers)
+

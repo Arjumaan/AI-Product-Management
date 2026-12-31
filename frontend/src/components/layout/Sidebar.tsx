@@ -34,6 +34,11 @@ const roleNavItems: Record<UserRole, NavItem[]> = {
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
+      label: "AI Brain",
+      href: "/ai-brain",
+      icon: <Sparkles className="w-4 h-4" />,
+    },
+    {
       label: "Products",
       href: "/products",
       icon: <Layers className="w-4 h-4" />,
@@ -71,6 +76,11 @@ const roleNavItems: Record<UserRole, NavItem[]> = {
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
+      label: "AI Brain",
+      href: "/ai-brain",
+      icon: <Sparkles className="w-4 h-4" />,
+    },
+    {
       label: "Sprint Tasks",
       href: "/roadmap",
       icon: <Milestone className="w-4 h-4" />,
@@ -103,6 +113,11 @@ const roleNavItems: Record<UserRole, NavItem[]> = {
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
+      label: "AI Brain",
+      href: "/ai-brain",
+      icon: <Sparkles className="w-4 h-4" />,
+    },
+    {
       label: "Customer Feedback",
       href: "/feedback",
       icon: <MessageSquareText className="w-4 h-4" />,
@@ -133,6 +148,11 @@ const roleNavItems: Record<UserRole, NavItem[]> = {
       label: "Dashboard",
       href: "/dashboard",
       icon: <LayoutDashboard className="w-4 h-4" />,
+    },
+    {
+      label: "AI Brain",
+      href: "/ai-brain",
+      icon: <Sparkles className="w-4 h-4" />,
     },
     {
       label: "Revenue Forecast",

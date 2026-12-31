@@ -116,3 +116,18 @@ export const integrationsApi = {
 };
 
 export const trelloApi = integrationsApi;
+
+// OmniAI Inbuilt Brain Endpoints
+export const aiBrainApi = {
+  bootstrapProduct: (data: {
+    name: string;
+    description: string;
+    stage?: string;
+    target_market?: string;
+    product_id?: string;
+  }) => fetchApi<any>("/ai/bootstrap-product", { method: "POST", body: JSON.stringify(data) }),
+  myTasks: (productId?: string) =>
+    fetchApi<any>(`/ai/my-tasks${productId ? `?product_id=${productId}` : ""}`),
+  ask: (prompt: string, productId?: string) =>
+    fetchApi<any>("/ai/ask", { method: "POST", body: JSON.stringify({ prompt, product_id: productId }) }),
+};
