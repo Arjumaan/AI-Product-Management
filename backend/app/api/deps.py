@@ -14,38 +14,27 @@ def get_current_user(
 ) -> User:
     """
     Extracts Bearer token from header and validates user identity.
-    If valid token is provided, returns the authenticated user.
-    If an invalid token is provided, raises 401 Unauthorized.
-    If no token is provided in local dev mode, falls back to active PM persona.
+    Strictly requires a valid JWT token; returns 401 Unauthorized otherwise.
     """
-    if credentials and credentials.credentials:
-        payload = decode_access_token(credentials.credentials)
-        if not payload or "sub" not in payload:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or expired authentication token"
-            )
-        user = db.query(User).filter(User.email == payload["sub"]).first()
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User associated with token not found"
-            )
-        return user
+    if not credentials or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication credentials were not provided"
+        )
 
-    # Safe fallback in local development when no Authorization header is sent
-    default_user = (
-        db.query(User).filter(User.role == "product_manager").first()
-        or db.query(User).filter(User.email == "pm@aiproduct.io").first()
-        or db.query(User).first()
-    )
-    if default_user:
-        return default_user
-        
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Authentication credentials were not provided or invalid"
-    )
+    payload = decode_access_token(credentials.credentials)
+    if not payload or "sub" not in payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired authentication token"
+        )
+    user = db.query(User).filter(User.email == payload["sub"]).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User associated with token not found"
+        )
+    return user
 
 def require_role(allowed_roles: List[str]):
     """

@@ -57,6 +57,10 @@ def test_auth_signup_verify_and_login():
 
 
 def test_rbac_enforcement():
+    # Missing token must return 401
+    unauth_res = client.get("/api/auth/me")
+    assert unauth_res.status_code == 401
+
     # Invalid token must return 401
     bad_res = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"})
     assert bad_res.status_code == 401

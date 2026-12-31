@@ -66,7 +66,7 @@ def create_feature(
 def update_feature(
     feature_id: str,
     data: FeatureUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role(["product_manager", "developer"])),
     db: Session = Depends(get_db)
 ):
     """Updates feature specifications, RICE criteria, status (Kanban movement), or horizon."""

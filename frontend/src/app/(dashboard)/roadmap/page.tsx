@@ -649,9 +649,23 @@ export default function RoadmapPrioritizationPage() {
                           <h4 className="text-xs font-bold text-slate-dark mb-1 leading-snug">
                             {feat.title}
                           </h4>
-                          <p className="text-[11px] text-slate-muted mb-3 line-clamp-2">
+                          <p className="text-[11px] text-slate-muted mb-2 line-clamp-2">
                             {feat.ai_recommendation_reason || feat.description}
                           </p>
+                          {(feat.target_date || feat.dependencies) && (
+                            <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                              {feat.target_date && (
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-dark">
+                                  Timeline: {new Date(feat.target_date).toLocaleDateString()}
+                                </span>
+                              )}
+                              {feat.dependencies && (
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                  Depends on: {feat.dependencies}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
 
                         <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px]">

@@ -1,51 +1,38 @@
 "use client";
 
 import React from "react";
-import { UserCheck, Shield, LogOut, Sparkles } from "lucide-react";
+import { UserCheck, Shield, LogOut, Lock } from "lucide-react";
 import { useAuth, UserRole } from "@/lib/auth-context";
 import { NeumorphicButton } from "../ui/NeumorphicButton";
 
-export const Header: React.FC = () => {
-  const { user, role, switchRole, logout } = useAuth();
+const ROLE_LABELS: Record<UserRole, { label: string; color: string }> = {
+  product_manager: { label: "Product Manager", color: "text-crimson bg-crimson-light" },
+  developer: { label: "Developer", color: "text-ocean bg-ocean-light" },
+  marketer: { label: "Marketer", color: "text-crimson bg-crimson-light" },
+  executive: { label: "Executive", color: "text-ocean bg-ocean-light" },
+};
 
-  const roleOptions: { role: UserRole; label: string; color: "crimson" | "ocean" }[] = [
-    { role: "product_manager", label: "Product Manager", color: "crimson" },
-    { role: "developer", label: "Developer", color: "ocean" },
-    { role: "marketer", label: "Marketer", color: "crimson" },
-    { role: "executive", label: "Executive", color: "ocean" },
-  ];
+export const Header: React.FC = () => {
+  const { user, role, logout } = useAuth();
+  const activeRole = ROLE_LABELS[role] || ROLE_LABELS.product_manager;
 
   return (
     <header className="h-20 bg-[#F0F4F8] border-b border-white/60 px-8 flex items-center justify-between select-none">
-      {/* Switch Role */}
+      {/* Strict RBAC Role Badge (Locked to Authenticated Session) */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-muted mr-1">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-muted">
           <Shield className="w-4 h-4 text-crimson" />
-          <span>Role:</span>
+          <span>Active RBAC Role:</span>
         </div>
-        <div className="flex items-center gap-1.5 bg-[#E8EFF6] p-1.5 rounded-2xl shadow-neo-inset">
-          {roleOptions.map((opt) => {
-            const isActive = role === opt.role;
-            const activeColor = opt.color === "crimson" 
-              ? "bg-[#F0F4F8] text-crimson shadow-neo-button border border-white/90" 
-              : "bg-[#F0F4F8] text-ocean shadow-neo-button border border-white/90";
-
-            return (
-              <button
-                key={opt.role}
-                onClick={() => switchRole(opt.role)}
-                type="button"
-                className={`px-3 py-1.5 text-xs font-extrabold rounded-xl transition-all duration-200 ${
-                  isActive
-                    ? activeColor
-                    : "text-slate-muted hover:text-slate-dark bg-transparent"
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[#F0F4F8] shadow-neo-card-sm border border-white/90">
+          <Lock className="w-3.5 h-3.5 text-slate-muted" />
+          <span className={`text-xs font-black px-2 py-0.5 rounded-lg ${activeRole.color}`}>
+            {activeRole.label}
+          </span>
         </div>
+        <span className="hidden md:inline text-[11px] text-slate-muted font-medium">
+          Permissions scoped to your authenticated role
+        </span>
       </div>
 
       {/* User Info & Email Verification Pill */}
