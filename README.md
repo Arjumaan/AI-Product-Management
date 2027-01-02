@@ -1,85 +1,87 @@
 # OmniAI Product Management Platform
 
-An enterprise-grade **AI-Powered Product Management Platform** built with **Next.js 14+ (App Router)** and **Python FastAPI AI/ML Microservice**, styled with a tactile **White Neomorphic Design System** featuring **Pure White highlights**, **Crimson Red alerts**, and **Ocean Blue accents**.
+An enterprise-grade **AI-Powered Product Management Platform** built with **Next.js 14 (App Router, TypeScript, Tailwind CSS)** and **Python FastAPI + Scikit-Learn**, styled with a tactile **White Neomorphic Design System** (**Pure White** surfaces, **Crimson Red** alerts, **Ocean Blue** accents).
 
 ---
 
-## 🚀 Key Capabilities
+## Live Production Deployments
 
-1. **Role-Based Access Control (RBAC) & Email Verification**:
-   - 4 pre-seeded enterprise personas with 1-click simulation:
-     - 💼 **Product Manager** (`pm@aiproduct.io` / `password123`) - Full CRUD & AI priorization governance
-     - 💻 **Developer / Tech Lead** (`dev@aiproduct.io` / `password123`) - Roadmap execution & Jira sprint synchronization
-     - 📈 **Marketer** (`marketer@aiproduct.io` / `password123`) - Customer feedback & competitor SWOT matrix
-     - 👑 **Executive (CEO)** (`exec@aiproduct.io` / `password123`) - Global KPI analytics & predictive sales forecasts
-   - Cryptographic email verification flow.
-
-2. **Customer Voice & NLP Sentiment Engine**:
-   - Real-time polarity classification (`-1.0` to `+1.0`) using calibrated lexicon and rule models.
-   - Aspect classification into `UI/UX`, `Performance`, `Pricing`, `Bug`, `Feature Request`.
-   - Pain point extraction and customer feedback triage.
-
-3. **AI Roadmap & Prioritization Engine**:
-   - Multi-criteria decision models:
-     - **RICE Score**: $(\text{Reach} \times \text{Impact} \times \text{Confidence}) / \text{Effort}$
-     - **WSJF Score**: $\text{Cost of Delay} / \text{Effort}$
-     - **Blended AI Score**: Incorporates live customer sentiment urgency and competitive market factors.
-   - 3 interactive views: Horizon Board (`Now`, `Next`, `Later`), 2D Value vs. Effort Matrix, and Backlog Table.
-
-4. **Predictive ML Sales & Churn Forecaster**:
-   - Scikit-Learn time-series regression modeling historical MRR and active users.
-   - Forward 6-month projections with 95% statistical confidence intervals ($R^2 \ge 0.94$).
-   - Automated retention and churn risk early warning alerts.
-
-5. **Live Project Management Connectors**:
-   - **Atlassian Jira Cloud REST API v3**: Epics and sprint synchronization with live issue status reflection.
-   - **Trello REST API v1**: Bi-directional Kanban card sync across Backlog, Doing, and Done.
+- **Frontend Web App**: https://omniai-product-management.vercel.app
+- **Backend API**: https://omniai-product-backend.vercel.app
+- **Interactive API Docs (Swagger UI)**: https://omniai-product-backend.vercel.app/docs
+- **GitHub Repository**: https://github.com/Arjumaan/AI-Product-Management
 
 ---
 
-## 🎨 Design System: White Neomorphism
+## Requirements Traceability Matrix (Full Specification Coverage)
 
-* **Canvas Background**: `#F0F4F8` (Off-white tinted slate for high-contrast soft shadows).
-* **Extruded Card**: Dual soft shadow (`-8px -8px 18px rgba(255,255,255,0.95)`, `8px 8px 18px rgba(163,177,198,0.45)`).
-* **Inset Inputs & Active Tabs**: Tactile debossed styling (`inset 4px 4px 8px rgba(163,177,198,0.4)`).
-* **Pure White (`#FFFFFF`)**: Base surface glow, light highlights, and card headers.
-* **Ocean Blue (`#0077B6`)**: Primary CTAs, AI prioritization scores, positive sentiment, and trendlines.
-* **Crimson Red (`#DC2626`)**: Churn risk alerts, negative sentiment warnings, and critical blockers.
+| Specification Requirement | Backend Implementation | Frontend Implementation |
+| --- | --- | --- |
+| **User Management & Detailed Profiles** | [auth.py](backend/app/api/auth.py), [user.py](backend/app/models/user.py), [schemas/auth.py](backend/app/schemas/auth.py) (`signup`, `verify-email`, `login`, `me`, `users`, `profile`) | [login](frontend/src/app/(auth)/login/page.tsx), [signup](frontend/src/app/(auth)/signup/page.tsx), [verify](frontend/src/app/(auth)/verify/page.tsx), [settings](frontend/src/app/(dashboard)/settings/page.tsx) |
+| **Strict Role-Based Access Control (RBAC)** (`product_manager`, `developer`, `marketer`, `executive`) | [deps.py](backend/app/api/deps.py) (`get_current_user` `401`, `require_role` `403`), `PUT /api/auth/users/{id}/role` | [layout.tsx](frontend/src/app/(dashboard)/layout.tsx) (route-level `403` guard), [Header.tsx](frontend/src/components/layout/Header.tsx) (locked role badge), [Sidebar.tsx](frontend/src/components/layout/Sidebar.tsx) |
+| **Inbuilt AI Brain (Auto-Draft & 4-Role Task Assignment)** | [services/ai_brain.py](backend/app/services/ai_brain.py), [api/ai_brain.py](backend/app/api/ai_brain.py) (`/api/ai/bootstrap-product`, `/api/ai/my-tasks`, `/api/ai/ask`) | [ai-brain/page.tsx](frontend/src/app/(dashboard)/ai-brain/page.tsx) (AI Product Architect, Demo Scenarios, Role-Assigned Tasks, AI Copilot) |
+| **Product Development Lifecycle** (`Ideation` → `Discovery` → `Development` → `Launch`) | [products.py](backend/app/api/products.py), [models/product.py](backend/app/models/product.py) | [products/page.tsx](frontend/src/app/(dashboard)/products/page.tsx) |
+| **Project Management Integrations (Jira & Trello)** | [integrations.py](backend/app/api/integrations.py), [jira_client.py](backend/app/services/jira_client.py), [trello_client.py](backend/app/services/trello_client.py) | [settings/page.tsx](frontend/src/app/(dashboard)/settings/page.tsx) (Trello Cloud & Jira Cloud REST API v3 tabs) |
+| **Market & Competitive Analysis + SWOT** | [market.py](backend/app/api/market.py), [models/market.py](backend/app/models/market.py) (`/api/market`, `/api/market/swot`) | [market/page.tsx](frontend/src/app/(dashboard)/market/page.tsx) |
+| **Customer Feedback & NLP Sentiment Analysis** | [feedback.py](backend/app/api/feedback.py), [nlp_engine.py](backend/app/services/nlp_engine.py) (Scikit-Learn `TfidfVectorizer` + `LogisticRegression` + negation-aware lexicon & aspect classifier) | [feedback/page.tsx](frontend/src/app/(dashboard)/feedback/page.tsx) |
+| **AI Feature Prioritization, Timelines & Dependencies** | [features.py](backend/app/api/features.py), [prioritizer.py](backend/app/services/prioritizer.py) (RICE, WSJF, blended AI score, `target_date`, `dependencies`) | [roadmap/page.tsx](frontend/src/app/(dashboard)/roadmap/page.tsx) (Horizons, Value vs. Effort Matrix, Sprint Kanban, Timelines & Dependencies) |
+| **Sales, Predictive ML Analytics & Automated Reporting** | [analytics.py](backend/app/api/analytics.py), [ml_forecaster.py](backend/app/services/ml_forecaster.py) (OLS vs. Polynomial Ridge regression, 95% CI, churn alerts, `/api/analytics/report?format=csv\|json`) | [analytics/page.tsx](frontend/src/app/(dashboard)/analytics/page.tsx), [dashboard/page.tsx](frontend/src/app/(dashboard)/dashboard/page.tsx) |
+| **Testing & Cloud Deployment** | [test_api.py](backend/tests/test_api.py) (10 end-to-end pytest tests), [backend/Dockerfile](backend/Dockerfile), [backend/vercel.json](backend/vercel.json) | [frontend/Dockerfile](frontend/Dockerfile), [frontend/vercel.json](frontend/vercel.json), [docker-compose.yml](docker-compose.yml) |
 
 ---
 
-## 🛠️ Quickstart & Local Setup
+## Demo Accounts & RBAC Personas
+
+All 4 enterprise roles are pre-seeded (password: `password123`):
+
+| Role | Email | Permissions Scope |
+| --- | --- | --- |
+| **Product Manager** | `pm@aiproduct.io` | Full CRUD on products/features/AI Brain, AI prioritization, Jira/Trello sync, Team & RBAC management |
+| **Developer** | `dev@aiproduct.io` | Sprint tasks, AI Brain & feature updates, bug triage, Jira/Trello sync, DORA/performance analytics |
+| **Marketer** | `marketer@aiproduct.io` | Customer feedback & NLP sentiment, competitor SWOT matrix, launch roadmap, growth analytics |
+| **Executive** | `exec@aiproduct.io` | Portfolio governance, revenue & ML forecasts, executive board briefs, AI Brain oversight |
+
+---
+
+## Quickstart & Local Setup
 
 ### 1. Start the Python AI/ML Backend (Port 8000)
 
 ```powershell
 # In project root
 $env:PYTHONPATH="backend"
-python backend/app/seed.py    # Seeds users, products, features, metrics
+python backend/app/seed.py
 python -m uvicorn app.main:app --reload --port 8000 --app-dir backend
 ```
 
-API documentation will be live at: `http://localhost:8000/docs`
+API documentation will be live at `http://localhost:8000/docs`.
 
 ### 2. Start the Next.js Frontend (Port 3000)
 
 ```powershell
 cd frontend
+npm install
 npm run dev
 ```
 
-Open your browser at `http://localhost:3000`.
+Open `http://localhost:3000`.
+
+### 3. Docker Compose (Full Stack)
+
+```powershell
+docker compose up --build
+```
 
 ---
 
-## 🧪 Testing
+## Verification & Testing
 
 ```powershell
-# Run backend pytest suite
+# Run full backend functional test suite (10/10 tests)
 $env:PYTHONPATH="backend"
-pytest backend/tests/test_api.py
+pytest backend/tests/test_api.py -v
 
-# Run frontend build check
+# Run frontend production build check (15/15 routes)
 cd frontend
 npm run build
 ```
